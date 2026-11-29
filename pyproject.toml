@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fraudrt"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas==3.1.1",
+    "pyarrow==26.0.1",
+    "duckdb==2.0.1",
+    "lightgbm==4.7.0",
+    "scikit-learn==1.9.1",
+    "mlflow==3.18.0",
+    "redis==8.2.0",
+    "fastapi",
+    "uvicorn==0.55.0",
+    "pydantic==2.14.4",
+    "pandera==0.36.0",
+    "prometheus-client==0.26.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+later = ["locust", "evidently", "torch"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
