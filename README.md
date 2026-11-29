@@ -1,0 +1,2 @@
+Time: TransactionDT is seconds from an unknown reference point, so you choose a fixed base date (for example 2017-12-01) and add the seconds to it to get event_time.
+Entity key: the data has no account ID, so you build one as card_id = card1 + "_" + addr1. This is an approximation of "one card".
