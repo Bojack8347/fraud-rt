@@ -12,7 +12,12 @@ lint:
 	$(PY) -m ruff check src tests
 
 data:
-	@echo "TODO weekend 1: convert CSVs to Parquet and run the schema check"
+	$(PY) -m fraudrt.data.convert
 
 baseline:
-	@echo "TODO weekend 1: train and evaluate the baseline"
+	$(PY) -m fraudrt.training.baseline
+
+
+mlflow:
+	.venv/bin/mlflow server --backend-store-uri sqlite:///mlflow.db \
+		--artifacts-destination ./mlartifacts --host 127.0.0.1 --port 5000
