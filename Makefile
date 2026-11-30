@@ -21,3 +21,9 @@ baseline:
 mlflow:
 	.venv/bin/mlflow server --backend-store-uri sqlite:///mlflow.db \
 		--artifacts-destination ./mlartifacts --host 127.0.0.1 --port 5000
+
+
+replay:
+	docker compose up -d redis
+	$(PY) -m fraudrt.stream.publisher
+	$(PY) -m fraudrt.stream.consumer

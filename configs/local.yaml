@@ -7,3 +7,15 @@ splits:
 mlflow:
   tracking_uri: "http://127.0.0.1:5000"
   experiment: "fraud-baseline"
+
+redis:
+  host: "127.0.0.1"
+  port: 6379
+  streams:
+    event: "fraud:events"
+    label: "fraud:labels"
+
+replay:
+  label_delay_days: 7
+  start: "2017-12-10"
+  stop: "2017-12-11"
