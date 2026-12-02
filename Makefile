@@ -1,9 +1,9 @@
 PY := .venv/bin/python
 
-.PHONY: help test lint data baseline
+.PHONY: help test lint data baseline mlflow replay features
 
 help:
-	@echo "Targets: test lint data baseline"
+	@echo "Targets: test lint data baseline mlflow replay features"
 
 test:
 	$(PY) -m pytest
@@ -27,3 +27,6 @@ replay:
 	docker compose up -d redis
 	$(PY) -m fraudrt.stream.publisher
 	$(PY) -m fraudrt.stream.consumer
+
+features:
+	$(PY) -m fraudrt.features.offline
