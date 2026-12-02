@@ -1,5 +1,14 @@
 """Feature definitions: the single list both the offline and online builders read.
 
+Boundary rules (both builders must follow these exactly):
+
+- A window covers events strictly before the current event's time, and at or
+  after that time minus the window: window_start <= t < event_time.
+- Two events with the same timestamp do not see each other. This holds for
+  every feature, including secs_since_prev: "previous" means the latest event
+  of the entity with a strictly earlier time, so a same-second event is not it.
+- Time is always event_time from the data, never the wall clock.
+
 Value rules (both builders must follow these exactly):
 
 - Empty window: count, sum and distinct_count are 0; mean and secs_since_prev
