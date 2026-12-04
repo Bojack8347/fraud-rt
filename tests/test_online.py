@@ -1,57 +1,13 @@
-"""These tests need Redis. They skip when it is not running, and use database 15
-so they never touch the stream data in database 0."""
+"""These tests need Redis. The `client` fixture in conftest.py skips them when it
+is not running, and uses database 15 so they never touch the stream data."""
 
 import math
 
 import pandas as pd
-import pytest
-import redis
-from redis.backoff import NoBackoff
-from redis.retry import Retry
+from conftest import make_events
 
 from fraudrt.features.offline import build_offline_features
 from fraudrt.features.online import compute_features, entity_plan, reset_state
-
-
-@pytest.fixture
-def client():
-    # No retries, so the tests skip at once when Redis is down.
-    c = redis.Redis(
-        host="127.0.0.1",
-        port=6379,
-        db=15,
-        decode_responses=True,
-        retry=Retry(NoBackoff(), 0),
-    )
-    try:
-        c.ping()
-    except redis.ConnectionError:
-        pytest.skip("Redis is not running: docker compose up -d redis")
-    c.flushdb()
-    yield c
-    c.flushdb()
-
-
-def make_events() -> pd.DataFrame:
-    # Card A: 10:00, then two events in the same second at 11:00, then 11:30.
-    # Card B: one event at 11:45. Event 3 has no email domain.
-    return pd.DataFrame(
-        {
-            "event_id": [1, 2, 3, 4, 5],
-            "event_time": pd.to_datetime(
-                [
-                    "2018-01-01 10:00:00",
-                    "2018-01-01 11:00:00",
-                    "2018-01-01 11:00:00",
-                    "2018-01-01 11:30:00",
-                    "2018-01-01 11:45:00",
-                ]
-            ),
-            "card_id": pd.array(["A", "A", "A", "A", "B"], dtype="string"),
-            "P_emaildomain": ["x.com", "x.com", None, "x.com", "x.com"],
-            "TransactionAmt": [10.0, 20.0, 30.0, 40.0, 50.0],
-        }
-    )
 
 
 def first_event() -> dict:

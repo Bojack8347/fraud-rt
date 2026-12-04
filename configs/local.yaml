@@ -19,3 +19,6 @@ replay:
   label_delay_days: 7
   start: "2017-12-10"
   stop: "2017-12-11"
+
+features:
+  online_log: "data/features/online.parquet"

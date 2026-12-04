@@ -1,30 +1,8 @@
 import numpy as np
-import pandas as pd
+from conftest import make_events
 
 from fraudrt.features.definitions import FEATURE_NAMES
 from fraudrt.features.offline import build_offline_features, build_query
-
-
-def make_events() -> pd.DataFrame:
-    # Card A: 10:00, then two events in the same second at 11:00, then 11:30.
-    # Card B: one event at 11:45. Event 3 has no email domain.
-    return pd.DataFrame(
-        {
-            "event_id": [1, 2, 3, 4, 5],
-            "event_time": pd.to_datetime(
-                [
-                    "2018-01-01 10:00:00",
-                    "2018-01-01 11:00:00",
-                    "2018-01-01 11:00:00",
-                    "2018-01-01 11:30:00",
-                    "2018-01-01 11:45:00",
-                ]
-            ),
-            "card_id": pd.array(["A", "A", "A", "A", "B"], dtype="string"),
-            "P_emaildomain": ["x.com", "x.com", None, "x.com", "x.com"],
-            "TransactionAmt": [10.0, 20.0, 30.0, 40.0, 50.0],
-        }
-    )
 
 
 def column(name: str) -> list:

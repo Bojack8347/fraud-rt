@@ -1,6 +1,23 @@
+import json
+from collections.abc import Iterator
+
 import redis
 
 from fraudrt.data.splits import load_config
+
+
+def read_stream(
+    client: redis.Redis, stream: str, batch: int = 1000, block_ms: int = 500
+) -> Iterator[dict]:
+    """Yield each entry's payload from the start of the stream until it runs dry."""
+    last = "0"
+    while True:
+        reply = client.xread({stream: last}, count=batch, block=block_ms)
+        if not reply:
+            return
+        for entry_id, fields in reply[0][1]:
+            yield json.loads(fields["data"])
+            last = entry_id
 
 
 def consume(client: redis.Redis, streams: dict, batch: int = 1000,
