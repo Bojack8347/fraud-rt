@@ -39,6 +39,14 @@ def convert_csv_to_parquet(input_file_path: Path, output_file: Path) -> None:
     df["card_id"] = df["card1"].astype("string") + "_" + addr1
     df["event_id"] = df["TransactionID"]
 
+    # Add account_id, a finer key than card_id. D1 appears to count the days
+    # since the card was first seen, so (transaction day - D1) is the same for
+    # every event of one card and separates cards that share card1 and addr1.
+    # This reading of D1 is inferred from the data; the dataset does not document it.
+    day = df["TransactionDT"] // 86400
+    start_day = (day - df["D1"]).astype("Int64").astype("string").fillna("NA")
+    df["account_id"] = df["card_id"] + "_" + start_day
+
 
     # Sort by time and Convert the DataFrame to Parquet format
     df = df.sort_values(["event_time", "TransactionID"]).reset_index(drop=True)

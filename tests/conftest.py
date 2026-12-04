@@ -36,6 +36,7 @@ def make_events() -> pd.DataFrame:
 
     Card A: 10:00, then two events in the same second at 11:00, then 11:30.
     Card B: one event at 11:45. Event 3 has no email domain.
+    Card A is two accounts: A1 made the first three events and A2 the fourth.
     """
     return pd.DataFrame(
         {
@@ -50,6 +51,7 @@ def make_events() -> pd.DataFrame:
                 ]
             ),
             "card_id": pd.array(["A", "A", "A", "A", "B"], dtype="string"),
+            "account_id": pd.array(["A1", "A1", "A1", "A2", "B1"], dtype="string"),
             "P_emaildomain": ["x.com", "x.com", None, "x.com", "x.com"],
             "TransactionAmt": [10.0, 20.0, 30.0, 40.0, 50.0],
         }

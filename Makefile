@@ -1,9 +1,9 @@
 PY := .venv/bin/python
 
-.PHONY: help test lint data baseline mlflow replay features online-features parity
+.PHONY: help test lint data baseline mlflow replay features online-features parity train-features
 
 help:
-	@echo "Targets: test lint data baseline mlflow replay features online-features parity"
+	@echo "Targets: test lint data baseline mlflow replay features online-features parity train-features"
 
 test:
 	$(PY) -m pytest
@@ -39,3 +39,6 @@ online-features:
 parity:
 	docker compose up -d redis
 	$(PY) -m fraudrt.features.parity
+
+train-features:
+	$(PY) -m fraudrt.training.train_features

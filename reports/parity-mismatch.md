@@ -28,7 +28,8 @@ FAIL: worst mismatch rate 0.000720
 ```
 
 One feature disagrees, on 36 of 50,000 events (0.072%). Nine features agree
-exactly.
+exactly. The table shows the ten features that existed when this was run; the
+account features were added afterwards and are covered by the same test.
 
 ## Cause
 
@@ -84,8 +85,7 @@ reproduce.
      RANGE BETWEEN UNBOUNDED PRECEDING AND INTERVAL 1 MICROSECOND PRECEDING))
    ```
 
-3. `make parity` then reports 0 mismatches for all ten features and prints
-   `PASS`.
+3. `make parity` then reports 0 mismatches for every feature and prints `PASS`.
 
 The five-event case in `tests/conftest.py` contains a same-second pair, so the
 unit tests for both builders also pin this behaviour.

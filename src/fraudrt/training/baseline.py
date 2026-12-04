@@ -15,11 +15,12 @@ def fit_categories(train: pd.DataFrame) -> dict:
     return {c: train[c].dropna().unique().tolist() for c in CATEGORICAL}
 
 
-def prepare(df: pd.DataFrame, categories: dict):
-    X = df[FEATURES].copy()
+def prepare(df: pd.DataFrame, categories: dict, columns: list[str] = FEATURES):
+    X = df[columns].copy()
     for c in CATEGORICAL:
-        known = X[c].where(X[c].isin(categories[c]))
-        X[c] = pd.Categorical(known, categories=categories[c])
+        if c in columns:
+            known = X[c].where(X[c].isin(categories[c]))
+            X[c] = pd.Categorical(known, categories=categories[c])
     return X, df[LABEL]
 
 def train_baseline(X_train, y_train) -> lgb.LGBMClassifier:

@@ -17,7 +17,14 @@ from fraudrt.features.definitions import (
     add_derived,
 )
 
-EVENT_COLUMNS = ["event_id", "event_time", "card_id", "P_emaildomain", "TransactionAmt"]
+EVENT_COLUMNS = [
+    "event_id",
+    "event_time",
+    "card_id",
+    "account_id",
+    "P_emaildomain",
+    "TransactionAmt",
+]
 
 
 def window_name(spec: FeatureSpec) -> str:

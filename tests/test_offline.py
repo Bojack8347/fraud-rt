@@ -36,6 +36,16 @@ def test_ratio_uses_the_shared_definition():
     np.testing.assert_equal(column("card_amt_ratio_7d"), [np.nan, 2, 3, 2, np.nan])
 
 
+def test_account_features_follow_the_account_not_the_card():
+    # Event 4 is card A but account A2, which has no earlier events.
+    assert column("card_cnt_1h") == [0, 1, 1, 2, 0]
+    assert column("acct_cnt_1h") == [0, 1, 1, 0, 0]
+    np.testing.assert_equal(
+        column("acct_secs_since_prev"), [np.nan, 3600, 3600, np.nan, np.nan]
+    )
+    np.testing.assert_equal(column("acct_amt_ratio_7d"), [np.nan, 2, 3, np.nan, np.nan])
+
+
 def test_query_uses_time_ranges_not_row_counts():
     query = build_query()
     assert "RANGE BETWEEN" in query

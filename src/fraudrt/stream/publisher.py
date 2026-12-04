@@ -8,7 +8,7 @@ from fraudrt.data.splits import REPO_ROOT, load_config
 from fraudrt.stream.replayer import Message, replay
 
 COLUMNS = [
-    "event_id", "event_time", "card_id", "TransactionAmt", "ProductCD",
+    "event_id", "event_time", "card_id", "account_id", "TransactionAmt", "ProductCD",
     "card1", "card2", "card3", "card4", "card5", "card6", "addr1", "addr2",
     "P_emaildomain", "R_emaildomain", "isFraud",
 ]

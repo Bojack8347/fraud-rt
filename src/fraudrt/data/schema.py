@@ -6,6 +6,7 @@ TRANSACTION_SCHEMA = pa.DataFrameSchema(
         "event_id": pa.Column("int64", unique=True, nullable=False),
         "event_time": pa.Column("datetime64[us]", nullable=False),
         "card_id": pa.Column("string", nullable=False),
+        "account_id": pa.Column("string", nullable=False),
         "TransactionAmt": pa.Column("float64", pa.Check.gt(0), nullable=False),
         "isFraud": pa.Column("int64", pa.Check.isin([0, 1]), nullable=False),
         "ProductCD": pa.Column(str, nullable=False),

@@ -16,8 +16,16 @@ Value rules (both builders must follow these exactly):
 - Missing entity: if the entity column is missing for an event (for example no
   P_emaildomain), every feature of that entity is missing for that event.
 - Missing is always represented as NaN.
-- card_amt_ratio_7d is derived: TransactionAmt / card_amt_mean_7d. It is missing
-  when the mean is missing, which is when the card has no events in the window.
+- The ratio features are derived: card_amt_ratio_7d is TransactionAmt /
+  card_amt_mean_7d, and acct_amt_ratio_7d likewise. A ratio is missing when its
+  mean is missing, which is when the entity has no events in the window.
+
+Entities:
+
+- card_id is card1 + addr1. It is coarse: many real cards share one value.
+- account_id is card_id + (transaction day - D1). It is finer, and rests on the
+  inference that D1 counts days since the card was first seen.
+- P_emaildomain is the purchaser's email domain.
 """
 
 from dataclasses import dataclass
@@ -51,14 +59,28 @@ WINDOWS = {
     "7d": timedelta(days=7),
 }
 
+
+def activity_specs(prefix: str, entity: str) -> list[FeatureSpec]:
+    """The same eight activity features for any entity that makes transactions."""
+    return [
+        *[
+            FeatureSpec(f"{prefix}_cnt_{k}", entity, "count", w)
+            for k, w in WINDOWS.items()
+        ],
+        *[
+            FeatureSpec(f"{prefix}_amt_sum_{k}", entity, "sum", w, "TransactionAmt")
+            for k, w in WINDOWS.items()
+        ],
+        FeatureSpec(
+            f"{prefix}_amt_mean_7d", entity, "mean", WINDOWS["7d"], "TransactionAmt"
+        ),
+        FeatureSpec(f"{prefix}_secs_since_prev", entity, "secs_since_prev"),
+    ]
+
+
 FEATURES = [
-    *[FeatureSpec(f"card_cnt_{k}", "card_id", "count", w) for k, w in WINDOWS.items()],
-    *[
-        FeatureSpec(f"card_amt_sum_{k}", "card_id", "sum", w, "TransactionAmt")
-        for k, w in WINDOWS.items()
-    ],
-    FeatureSpec("card_amt_mean_7d", "card_id", "mean", WINDOWS["7d"], "TransactionAmt"),
-    FeatureSpec("card_secs_since_prev", "card_id", "secs_since_prev"),
+    *activity_specs("card", "card_id"),
+    *activity_specs("acct", "account_id"),
     FeatureSpec(
         "email_distinct_cards_24h",
         "P_emaildomain",
@@ -68,12 +90,18 @@ FEATURES = [
     ),
 ]
 
-DERIVED_FEATURES = ["card_amt_ratio_7d"]
+# Derived ratio features: name -> the mean feature the amount is divided by.
+RATIOS = {
+    "card_amt_ratio_7d": "card_amt_mean_7d",
+    "acct_amt_ratio_7d": "acct_amt_mean_7d",
+}
+DERIVED_FEATURES = list(RATIOS)
 FEATURE_NAMES = [f.name for f in FEATURES] + DERIVED_FEATURES
 
 
 def add_derived(features, amount):
     """Add the derived features. Works on one event (a dict and a number) and on
     a whole table (a DataFrame and a column), so both builders share it."""
-    features["card_amt_ratio_7d"] = amount / features["card_amt_mean_7d"]
+    for ratio, mean in RATIOS.items():
+        features[ratio] = amount / features[mean]
     return features

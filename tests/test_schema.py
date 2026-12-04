@@ -13,6 +13,9 @@ def make_valid_frame() -> pd.DataFrame:
                 ["2018-01-01 00:00:00", "2018-01-01 00:00:05", "2018-01-02 12:00:00"]
             ).astype("datetime64[us]"),
             "card_id": pd.array(["100_315", "200_NA", "100_315"], dtype="string"),
+            "account_id": pd.array(
+                ["100_315_12", "200_NA_NA", "100_315_12"], dtype="string"
+            ),
             "TransactionAmt": [68.5, 29.0, 59.0],
             "isFraud": [0, 1, 0],
             "ProductCD": ["W", "C", "W"],
