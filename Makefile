@@ -42,3 +42,9 @@ parity:
 
 train-features:
 	$(PY) -m fraudrt.training.train_features
+
+train:
+	$(PY) -m fraudrt.training.train
+
+serve:
+	$(PY) -m uvicorn fraudrt.serving.app:app --host 127.0.0.1 --port 8000

@@ -30,3 +30,7 @@ parity:
   streams:
     event: "parity:events"
     label: "parity:labels"
+
+model:
+  name: "fraud"
+  alias: "champion"
