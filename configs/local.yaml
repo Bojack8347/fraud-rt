@@ -34,3 +34,9 @@ parity:
 model:
   name: "fraud"
   alias: "champion"
+
+serving:
+  thresholds:
+    review: 0.25
+    block: 0.47
+  score_log: "data/logs/scores.jsonl"
