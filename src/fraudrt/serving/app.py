@@ -1,16 +1,19 @@
 """The scoring API. The model is loaded once, when the process starts."""
 import json
 import logging
-from collections import Counter
+import time
 from contextlib import asynccontextmanager
 
 import redis
 from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse, Response
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from redis.backoff import NoBackoff
 from redis.retry import Retry
 
 from fraudrt.data.splits import REPO_ROOT, load_config
 from fraudrt.features.online import compute_features
+from fraudrt.serving.metrics import DECISIONS, FALLBACKS, LATENCY, SCORE
 from fraudrt.serving.model import load_model
 from fraudrt.serving.schemas import ScoreRequest, ScoreResponse
 from fraudrt.serving.scoring import (
@@ -43,7 +46,6 @@ async def lifespan(app: FastAPI):
     )
     app.state.thresholds=cfg["serving"]["thresholds"]
     app.state.rules = cfg["serving"]["rules"]
-    app.state.fallbacks = Counter()
 
     log_path=REPO_ROOT/cfg["serving"]["score_log"]
     log_path.parent.mkdir(parents=True,exist_ok=True)
@@ -63,10 +65,32 @@ app = FastAPI(title="fraud-rt", lifespan=lifespan)
 
 @app.get("/healthz")
 def healthz():
-    return {"status": "ok", "model_version": app.state.model.version}
+    """The process is alive. Checks nothing else, on purpose."""
+    return {"status": "ok"}
+
+
+@app.get("/readyz")
+def readyz(request: Request):
+    """The model is loaded and Redis answers."""
+    state = request.app.state
+    checks = {"model": getattr(state, "model", None) is not None}
+    try:
+        checks["redis"] = bool(state.redis.ping())
+    except redis.RedisError:
+        checks["redis"] = False
+    ready = all(checks.values())
+    body = {"status": "ready" if ready else "not ready", "checks": checks}
+    return JSONResponse(body, status_code=200 if ready else 503)
+
+
+@app.get("/metrics")
+def metrics():
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
+
 
 @app.post("/score",response_model=ScoreResponse)
 def score(body:ScoreRequest,request:Request):
+    start = time.perf_counter()
     state=request.app.state 
     event=body.model_dump()
     fallbacks = []
@@ -88,7 +112,8 @@ def score(body:ScoreRequest,request:Request):
         result = rules_decision(event, state.rules, state.model.version)
         fallbacks.append("model")
 
-    state.fallbacks.update(fallbacks)
+    for kind in fallbacks:
+        FALLBACKS.labels(kind).inc()
     score_log.info(
         json.dumps(
             {
@@ -99,4 +124,8 @@ def score(body:ScoreRequest,request:Request):
             }
         )
     )
+    DECISIONS.labels(result["decision"]).inc()
+    if result["score"] is not None:
+        SCORE.observe(result["score"])
+    LATENCY.observe(time.perf_counter() - start)
     return result
