@@ -15,8 +15,8 @@ Events must arrive in event_time order.
 """
 
 import math
+from datetime import UTC, datetime
 
-import pandas as pd
 import redis
 
 from fraudrt.features.definitions import (
@@ -54,7 +54,13 @@ PLAN = entity_plan()
 
 
 def to_seconds(event_time) -> float:
-    return pd.Timestamp(event_time).timestamp()
+    """Seconds since 1970. A time without a zone is read as UTC, never as the
+    machine's local time, so windows do not shift when the clocks change."""
+    if isinstance(event_time, str):
+        event_time = datetime.fromisoformat(event_time)
+    if event_time.tzinfo is None:
+        event_time = event_time.replace(tzinfo=UTC)
+    return event_time.timestamp()
 
 
 def is_missing(value) -> bool:
