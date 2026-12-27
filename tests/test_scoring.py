@@ -8,13 +8,16 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from fraudrt.features.definitions import FEATURE_NAMES
 from fraudrt.serving.model import LoadedModel
 from fraudrt.serving.scoring import (
     build_vector,
     category_codes,
     decide,
+    default_features,
     loggable,
     reason_codes,
+    rules_decision,
     score_event,
 )
 
@@ -187,3 +190,37 @@ def test_loggable_writes_nan_as_none():
     values = {"a": float("nan"), "b": 1.5, "c": 0, "d": "text", "e": None}
 
     assert loggable(values) == {"a": None, "b": 1.5, "c": 0, "d": "text", "e": None}
+
+
+def test_score_event_passes_the_fallback_flag_through(model, codes):
+    event = {"event_id": 7, "amount": 450.0, "color": "red"}
+
+    result = score_event(model, codes, event, {}, THRESHOLDS, fallback_used=True)
+
+    assert result["fallback_used"] is True
+
+
+def test_default_features_are_all_unknown():
+    features = default_features()
+
+    assert list(features) == FEATURE_NAMES
+    assert all(math.isnan(v) for v in features.values())
+
+
+@pytest.mark.parametrize(
+    ("amount", "decision"),
+    [(499.99, "allow"), (500.0, "review"), (9000.0, "review")],
+)
+def test_rules_decision_reviews_from_the_amount_up(amount, decision):
+    event = {"event_id": 7, "TransactionAmt": amount}
+
+    result = rules_decision(event, {"review_amount": 500.0}, "3")
+
+    assert result == {
+        "event_id": 7,
+        "score": None,
+        "decision": decision,
+        "reason_codes": [],
+        "model_version": "3",
+        "fallback_used": True,
+    }

@@ -2,9 +2,11 @@
 
 import math
 
-import numpy as np 
+import numpy as np
 
+from fraudrt.features.definitions import FEATURE_NAMES
 from fraudrt.serving.model import LoadedModel
+
 
 def category_codes(model:LoadedModel)-> dict[str,dict[str,int]]:
     return {
@@ -52,7 +54,8 @@ def reason_codes(model:LoadedModel,vector:np.ndarray,top:int=3)-> list[dict]:
     ]
 
 def score_event(
-    model:LoadedModel, codes:dict,event:dict,features:dict,thresholds:dict
+    model:LoadedModel, codes:dict,event:dict,features:dict,thresholds:dict,
+    fallback_used:bool=False,
 )-> dict:
     vector =build_vector(model,codes,{**event,**features})
     score=float(model.booster.predict(vector)[0])
@@ -62,7 +65,25 @@ def score_event(
         "decision":decide(score,thresholds),
         "reason_codes":reason_codes(model,vector),
         "model_version":model.version,
-        "fallback_used":False,
+        "fallback_used":fallback_used,
+    }
+
+
+def default_features() -> dict:
+    """Used when the feature store cannot be read: every online feature unknown."""
+    return dict.fromkeys(FEATURE_NAMES, float("nan"))
+
+
+def rules_decision(event: dict, rules: dict, model_version: str) -> dict:
+    """Used when the model fails: decide from the amount alone. It never blocks."""
+    decision = "review" if event["TransactionAmt"] >= rules["review_amount"] else "allow"
+    return {
+        "event_id": event["event_id"],
+        "score": None,
+        "decision": decision,
+        "reason_codes": [],
+        "model_version": model_version,
+        "fallback_used": True,
     }
 
 

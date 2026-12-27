@@ -40,3 +40,6 @@ serving:
     review: 0.25
     block: 0.47
   score_log: "data/logs/scores.jsonl"
+  redis_timeout_ms: 50
+  rules:
+    review_amount: 500.0

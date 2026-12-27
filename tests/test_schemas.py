@@ -70,6 +70,12 @@ def test_valid_response_is_accepted():
     assert response.reason_codes[0].feature == "acct_cnt_1h"
 
 
+def test_response_without_a_score_is_accepted():
+    # A rules-only decision has no model score.
+    response = ScoreResponse(**{**valid_response(), "score": None})
+    assert response.score is None
+
+
 def test_score_out_of_range_is_rejected():
     with pytest.raises(ValidationError):
         ScoreResponse(**{**valid_response(), "score": 1.5})

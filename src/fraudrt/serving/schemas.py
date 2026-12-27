@@ -34,7 +34,7 @@ class ReasonCode(BaseModel):
 
 class ScoreResponse(BaseModel):
     event_id: int
-    score: float = Field(ge=0, le=1)
+    score: float | None = Field(ge=0, le=1)  # None when the model failed
     decision: Decision
     reason_codes: list[ReasonCode] = Field(max_length=3)
     model_version: str
