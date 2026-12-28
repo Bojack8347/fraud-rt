@@ -34,6 +34,7 @@ parity:
 model:
   name: "fraud"
   alias: "champion"
+  challenger_alias: "challenger"
 
 serving:
   thresholds:
@@ -43,3 +44,8 @@ serving:
   redis_timeout_ms: 50
   rules:
     review_amount: 500.0
+
+
+training:
+  cutoff: "2018-05-08"
+  valid_days: 30

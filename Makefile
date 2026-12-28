@@ -1,9 +1,9 @@
 PY := .venv/bin/python
 
-.PHONY: help test lint data baseline mlflow replay features online-features parity train-features
+.PHONY: help test lint data baseline mlflow replay features online-features parity train-features train serve pipeline
 
 help:
-	@echo "Targets: test lint data baseline mlflow replay features online-features parity train-features"
+	@echo "Targets: test lint data baseline mlflow replay features online-features parity train-features train serve pipeline"
 
 test:
 	$(PY) -m pytest
@@ -48,3 +48,6 @@ train:
 
 serve:
 	$(PY) -m uvicorn fraudrt.serving.app:app --host 127.0.0.1 --port 8000
+
+pipeline:
+	$(PY) -m fraudrt.training.pipeline
